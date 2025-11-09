@@ -1,0 +1,78 @@
+
+-- Bảng customers (Sử dụng dữ liệu mẫu từ hình 2.1)
+CREATE TABLE customers (
+    customer_id SERIAL PRIMARY KEY,
+    customer_name VARCHAR(100) NOT NULL,
+    email VARCHAR(100),
+    city VARCHAR(50),
+    join_date DATE
+);
+
+-- Bảng products (Không có dữ liệu mẫu chi tiết, tạo cấu trúc)
+CREATE TABLE products (
+    product_id SERIAL PRIMARY KEY,
+    product_name VARCHAR(100) NOT NULL,
+    category VARCHAR(50), -- Tạm thời dùng VARCHAR, nếu có bảng categories sẽ dùng category_id
+    price NUMERIC(10, 2) NOT NULL,
+    stock_quantity INT
+);
+
+-- Bảng categories (Không có dữ liệu mẫu chi tiết, tạo cấu trúc)
+CREATE TABLE categories (
+    category_id SERIAL PRIMARY KEY,
+    category_name VARCHAR(100) NOT NULL,
+    description TEXT
+);
+
+-- Bảng orders (Chú ý: Dữ liệu mẫu dùng cột 'total_price', cấu trúc dùng 'total_amount')
+CREATE TABLE orders (
+    order_id SERIAL PRIMARY KEY,
+    customer_id INT REFERENCES customers(customer_id) NOT NULL,
+    order_date DATE NOT NULL,
+    total_amount NUMERIC(10, 2), -- Tương ứng với total_price trong data
+    status VARCHAR(50)
+);
+
+-- Bảng order_items (Chú ý: Dữ liệu mẫu dùng cột 'price', cấu trúc dùng 'unit_price')
+CREATE TABLE order_items (
+    item_id SERIAL PRIMARY KEY,
+    order_id INT REFERENCES orders(order_id) NOT NULL,
+    product_id INT, -- Không có bảng products chi tiết để REFERENCES
+    quantity INT NOT NULL,
+    unit_price NUMERIC(10, 2) NOT NULL -- Tương ứng với price trong data
+);
+
+
+-- Dữ liệu mẫu cho bảng customers
+INSERT INTO customers (customer_id, customer_name, city, email, join_date) VALUES
+(1, 'Nguyễn Văn A', 'Hà Nội', 'nva@example.com', '2024-01-01'),
+(2, 'Trần Thị B', 'Đà Nẵng', 'ttb@example.com', '2024-01-15'),
+(3, 'Lê Văn C', 'Hồ Chí Minh', 'lvc@example.com', '2024-02-01'),
+(4, 'Phạm Thị D', 'Hà Nội', 'ptd@example.com', '2024-02-20');
+
+-- Dữ liệu mẫu cho bảng orders
+-- Chú ý: Cột total_price trong mẫu được đổi thành total_amount
+INSERT INTO orders (order_id, customer_id, order_date, total_amount, status) VALUES
+(101, 1, '2024-12-20', 3000, 'Completed'),
+(102, 2, '2025-01-05', 1500, 'Completed'),
+(103, 1, '2025-02-10', 2500, 'Processing'),
+(104, 3, '2025-02-15', 4000, 'Completed'),
+(105, 4, '2025-03-01', 800, 'Completed');
+
+-- Dữ liệu mẫu cho bảng order_items
+-- Chú ý: Cột price trong mẫu được đổi thành unit_price
+INSERT INTO order_items (item_id, order_id, product_id, quantity, unit_price) VALUES
+(1, 101, 1, 2, 1500), -- 2 * 1500 = 3000 (Khớp với Order 101: 3000)
+(2, 102, 2, 1, 1500), -- 1 * 1500 = 1500 (Khớp với Order 102: 1500)
+(3, 103, 3, 5, 500),  -- 5 * 500 = 2500 (Khớp với Order 103: 2500)
+(4, 104, 2, 4, 1000); -- 4 * 1000 = 4000 (Khớp với Order 104: 4000)
+
+-- Thêm một mục cho đơn hàng 105 (Giả định Product ID là 4)
+INSERT INTO order_items (item_id, order_id, product_id, quantity, unit_price) VALUES
+(5, 105, 4, 2, 400); -- 2 * 400 = 800 (Khớp với Order 105: 800)
+
+INSERT INTO products (product_id, product_name, category, price, stock_quantity) VALUES
+(1, 'Laptop Gaming', 'Electronics', 1500, 10),
+(2, 'Điện thoại thông minh', 'Electronics', 1000, 20),
+(3, 'Chuột không dây', 'Accessories', 500, 50),
+(4, 'Bàn phím cơ', 'Accessories', 400, 30);
